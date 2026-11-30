@@ -331,8 +331,10 @@ class PassportServiceProvider extends ServiceProvider
     protected function registerGuard()
     {
         Auth::resolved(function ($auth) {
-            $auth->extend('passport', function ($app, $name, array $config) {
-                return tap($this->makeGuard($config), function ($guard) {
+            $requestGuardCreator = fn ($config) => $this->makeGuard($config);
+
+            $auth->extend('passport', function ($app, $name, array $config) use ($requestGuardCreator) {
+                return tap($requestGuardCreator($config), function ($guard) {
                     app()->refresh('request', $guard, 'setRequest');
                 });
             });
